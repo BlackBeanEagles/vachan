@@ -15,7 +15,8 @@ let initialized: Promise<unknown> | undefined;
 
 function database() {
   if (!client) {
-    const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+    const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL ||
+      process.env.DATABASE_URL_UNPOOLED || process.env.POSTGRES_URL_NON_POOLING;
     if (!connectionString) throw new AppError("Workspace storage is unavailable. Try again later.", 503);
     client = neon(connectionString, { fullResults: true });
   }

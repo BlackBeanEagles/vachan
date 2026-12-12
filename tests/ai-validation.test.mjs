@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {mkdir} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+await mkdir('work',{recursive:true});
+await build({entryPoints:['lib/ai.ts'],bundle:true,platform:'node',format:'esm',outfile:'work/test-ai.mjs',logLevel:'error'});
+const {validateEvidence}=await import(pathToFileURL(resolve('work/test-ai.mjs')).href);
+const source='The service costs INR 800. Submit the request by 15 December 2026.';
+const record=()=>({title:'Service',summary:'Review the service',facts:[{label:'Cost',value:'INR 800',quote:'The service costs INR 800.'}],tasks:[{title:'Submit request',details:'Review first',due:'2026-12-15',quote:'Submit the request by 15 December 2026.'}],questions:[],conflicts:[]});
+test('supported citations and a valid date pass validation',()=>{assert.equal(validateEvidence(record(),source).facts.length,1);});
+test('an invented citation is rejected before persistence',()=>{const data=record();data.facts[0].quote='The service is free.';assert.throws(()=>validateEvidence(data,source),/unsupported citation/);});
+test('an impossible calendar date is rejected',()=>{const data=record();data.tasks[0].due='2026-02-31';assert.throws(()=>validateEvidence(data,source),/invalid date/);});
+test('both sides of a claimed disagreement require actual source quotes',()=>{const data=record();data.conflicts.push({title:'Conflicting price',detail:'Different prices',quotes:['The service costs INR 800.','The price is INR 200.']});assert.throws(()=>validateEvidence(data,source),/unsupported citation/);});

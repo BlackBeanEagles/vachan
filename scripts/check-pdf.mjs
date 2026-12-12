@@ -1,0 +1,12 @@
+import {build} from 'esbuild';
+import {readFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import assert from 'node:assert/strict';
+const canvas=await import('@napi-rs/canvas');
+globalThis.DOMMatrix=canvas.DOMMatrix;globalThis.ImageData=canvas.ImageData;globalThis.Path2D=canvas.Path2D;
+await build({entryPoints:['lib/browser.ts'],bundle:true,platform:'node',format:'esm',outfile:'work/pdf-check.mjs',external:['pdfjs-dist/*'],logLevel:'error',plugins:[{name:'worker-url',setup(b){b.onResolve({filter:/\?url$/},()=>({path:'worker-url',namespace:'test'}));b.onLoad({filter:/.*/,namespace:'test'},()=>({contents:'export default '+JSON.stringify(pathToFileURL(resolve('node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs')).href),loader:'js'}));}}]});
+const {readDocument}=await import(pathToFileURL(resolve('work/pdf-check.mjs')).href);
+const file=new File([await readFile('work/school-notice.pdf')],'school-notice.pdf',{type:'application/pdf'});
+const text=await readDocument(file);assert.match(text,/15 December 2026/);assert.match(text,/INR 500/);assert.match(text,/parent must sign/i);
+console.log(JSON.stringify({passed:true,scope:'The actual document-import function extracted a synthetic PDF notice',characters:text.length}));

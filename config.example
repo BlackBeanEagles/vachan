@@ -1,0 +1,10 @@
+# Copy values into an ignored .dev.vars for local development, or configure Site secrets.
+GNANI_API_KEY=
+FEATHERLESS_API_KEY=
+FEATHERLESS_MODEL=
+PRUNE_API_KEY=
+PRUNE_MODEL=gpt-4o-mini
+# Optional: requires an actual trained model and verified OpenAI-compatible endpoint.
+ADAPTION_API_KEY=
+ADAPTION_BASE_URL=
+ADAPTION_MODEL=

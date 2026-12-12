@@ -36,7 +36,7 @@ export async function saveWorkspace(ownerId: string, state: Workspace, version: 
 }
 export async function rateLimit(ownerId: string, limit = 60) {
   const period = new Date().toISOString().slice(0, 13);
-  const result = await runtimeEnv().DB.prepare("INSERT INTO usage_limits (owner_id,period,requests) VALUES (?,?,1) ON CONFLICT(owner_id,period) DO UPDATE SET requests=requests+1 RETURNING requests").bind(ownerId,period).first<{ requests: number }>();
+  const result = await runtimeEnv().DB.prepare("INSERT INTO usage_limits (owner_id,period,requests) VALUES (?,?,1) ON CONFLICT(owner_id,period) DO UPDATE SET requests=usage_limits.requests+1 RETURNING requests").bind(ownerId,period).first<{ requests: number }>();
   if (result && result.requests > limit) throw new AppError("You have reached the hourly limit. Please try again later.", 429);
 }
 export async function limitSharedProviderCalls() {

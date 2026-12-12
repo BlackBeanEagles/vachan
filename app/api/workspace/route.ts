@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { AppError, analyze, connections } from "../../../lib/ai";
 import { activity, emptyWorkspace, now, seedWorkspace, uid } from "../../../lib/domain";
-import { checkOrigin, failure, identify, json, limitedJson, loadWorkspace, rateLimit, runtimeEnv, saveWorkspace } from "../../../lib/server";
+import { checkOrigin, failure, identify, json, limitedJson, limitSharedProviderCalls, loadWorkspace, rateLimit, runtimeEnv, saveWorkspace } from "../../../lib/server";
 export const dynamic = "force-dynamic";
 export async function GET() {
   try { const user = await identify(); const workspace = await loadWorkspace(user.userId); return json({ ...workspace, user: { name: user.displayName }, connections: connections(runtimeEnv()) }); } catch (e) { return failure(e); }
@@ -26,7 +26,10 @@ export async function POST(request: Request) {
     if (data.op === "reset") { state = data.sample ? seedWorkspace() : emptyWorkspace(); state.activity.unshift(activity("Workspace started", data.sample ? "Fictional sample cases loaded." : "A fresh workspace for your own cases.")); }
     else if (data.op === "create") {
       await rateLimit(user.userId);
-      const item = await analyze(data.text, data.category, data.name, runtimeEnv(), data.provider, data.language);
+      const env = runtimeEnv();
+      const usesProvider = data.provider !== "basic" && (data.provider !== "auto" || connections(env).some(c => c.id !== "gnani" && c.configured));
+      if (usesProvider) await limitSharedProviderCalls();
+      const item = await analyze(data.text, data.category, data.name, env, data.provider, data.language);
       item.sources[0].kind = data.kind;
       item.sample = data.sample;
       state.cases.unshift(item); createdId = item.id;

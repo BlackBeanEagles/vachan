@@ -33,6 +33,8 @@ For a lightweight Windows preview, run `node scripts/dev-local.mjs`. It uses the
 
 Set `DATABASE_URL` (or `POSTGRES_URL`) from a Neon Postgres database and add the provider keys you want to enable as Vercel server environment variables. The app initializes its schema in that database. Creating a Vachan username and passphrase opens an independent workspace. Existing ChatGPT Sites records remain on their original account and storage.
 
+`VACHAN_PROVIDER_HOURLY_LIMIT` configures the shared hourly cap for model and voice requests from public Vachan accounts. The default is 120 requests. Basic extraction runs locally on the server and has its own per-user limit.
+
 ## Provider routes
 
 - Gnani Prisma v3.0: recorded speech transcription. Microphone recordings are converted to WAV in the browser and capped at 25 seconds. Imported clips must be under 30 seconds and 8 MB.

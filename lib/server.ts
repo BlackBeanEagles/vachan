@@ -1,4 +1,4 @@
-import { getPlatformUser, runtimeEnv } from "#vachan-platform";
+import { authMode, getPlatformUser, runtimeEnv } from "#vachan-platform";
 import { AppError } from "./ai";
 import { seedWorkspace, type Workspace } from "./domain";
 
@@ -38,5 +38,10 @@ export async function rateLimit(ownerId: string, limit = 60) {
   const period = new Date().toISOString().slice(0, 13);
   const result = await runtimeEnv().DB.prepare("INSERT INTO usage_limits (owner_id,period,requests) VALUES (?,?,1) ON CONFLICT(owner_id,period) DO UPDATE SET requests=requests+1 RETURNING requests").bind(ownerId,period).first<{ requests: number }>();
   if (result && result.requests > limit) throw new AppError("You have reached the hourly limit. Please try again later.", 429);
+}
+export async function limitSharedProviderCalls() {
+  if ((authMode as string) !== "native") return;
+  const limit = Number(process.env.VACHAN_PROVIDER_HOURLY_LIMIT ?? 120);
+  await rateLimit("provider:shared", Number.isSafeInteger(limit) && limit > 0 ? limit : 120);
 }
 export async function hashToken(token: string) { const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)); return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2,"0")).join(""); }

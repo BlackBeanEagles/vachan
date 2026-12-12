@@ -11,8 +11,10 @@
 
 # Generated builds and framework state
 /dist/
+/dist-vercel/
 /.next/
 /.vinext/
+/.vercel/
 /out/
 next-env.d.ts
 *.tsbuildinfo

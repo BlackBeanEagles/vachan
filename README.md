@@ -21,6 +21,10 @@ Requires Node 22.13 or newer. Install dependencies with `npm install`.
 
 For a lightweight Windows preview, run `node scripts/dev-local.mjs`. It uses the same API handlers with persistent local SQLite and the supplied loopback-only sign-in helper. Client changes refresh automatically; restart this preview after changing API code or `.dev.vars`. Production still uses D1 and the Vinext/Sites build.
 
+## Vercel
+
+`npm run build:vercel` builds the interactive homepage into `dist-vercel/`. Vercel reads the build command and output directory from `vercel.json` when importing this repository. The **Workspace** links redirect to the authenticated ChatGPT Sites workspace and preserve the selected sample in the query string. Workspace data and AI provider credentials stay on the ChatGPT Sites deployment.
+
 ## Provider routes
 
 - Gnani Prisma v3.0: recorded speech transcription. Microphone recordings are converted to WAV in the browser and capped at 25 seconds. Imported clips must be under 30 seconds and 8 MB.

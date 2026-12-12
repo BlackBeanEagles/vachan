@@ -1,0 +1,43 @@
+{
+  "syntheticSpeech": true,
+  "script": "Washing machine service के आठ सौ रुपये हैं। Parts extra हैं। कुछ भी replace करने से पहले approval ले लीजिए। अच्छा, मुझे लगा आठ सौ रुपये में parts included हैं।",
+  "gnani": {
+    "transcript": "Washing machine service के 800 रुपये हैं। Parts extra हैं। कुछ भी replace करने से पहले approval ले लीजिए। अच्छा, मुझे लगा 800 रुपये में parts included हैं।",
+    "model": "Gnani Prisma v3.0",
+    "latencyMs": 4703
+  },
+  "featherless": {
+    "engine": "featherless · Qwen/Qwen3.8-27B",
+    "usage": {
+      "provider": "featherless",
+      "tokens": 883,
+      "latencyMs": 19846
+    },
+    "facts": [
+      {
+        "label": "Service Cost",
+        "value": "800 rupees",
+        "quote": "Washing machine service के 800 रुपये हैं।"
+      },
+      {
+        "label": "Parts Cost",
+        "value": "Extra",
+        "quote": "Parts extra हैं।"
+      },
+      {
+        "label": "Replacement Policy",
+        "value": "Approval required before replacement",
+        "quote": "कुछ भी replace करने से पहले approval ले लीजिए।"
+      }
+    ],
+    "conflicts": [
+      {
+        "title": "Inclusion of parts in service fee",
+        "quotes": [
+          "Parts extra हैं।",
+          "अच्छा, मुझे लगा 800 रुपये में parts included हैं।"
+        ]
+      }
+    ]
+  }
+}

@@ -41,4 +41,8 @@ test('embedded instructions remain source data and never mark tasks completed',(
 });
 test('relative dates follow the Indian calendar after midnight in India',()=>{
   assert.equal(dueDate(1,new Date('2026-12-12T20:00:00Z')),'2026-12-14');
+  const capture=new Date('2026-12-12T20:00:00Z');
+  const item=localAnalysis('Repair costs ₹800. The visit is tomorrow at 10 AM.','agreement','Repair note',false,capture);
+  assert.equal(item.sources[0].createdAt,capture.toISOString());
+  assert.equal(item.tasks[0].due,'2026-12-14');
 });

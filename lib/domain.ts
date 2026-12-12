@@ -8,7 +8,7 @@ export type Case = {
   id: string; title: string; category: Category; summary: string; createdAt: string; revision: number;
   sources: Source[]; facts: Fact[]; tasks: Task[]; conflicts: Conflict[]; questions: string[];
   ownConfirmed: boolean; counterpart: { name: string; confirmedAt: string; userId: string; revision: number } | null;
-  sample: boolean; engine: string; language?: string; usage?: { provider: string; tokens?: number; receipt?: string; latencyMs: number };
+  sample: boolean; engine: string; language?: string; usage?: { provider: string; tokens?: number; receipt?: string; latencyMs: number; succeededAt?: string };
 };
 export type Workspace = { cases: Case[]; activity: Activity[]; sample: boolean };
 export const uid = () => crypto.randomUUID();
@@ -19,7 +19,7 @@ export function dueDate(days: number, reference = new Date()) { return new Date(
 export function emptyWorkspace(): Workspace { return { cases: [], activity: [], sample: false }; }
 
 export const scenarios = [
-  { id: "repair", category: "agreement" as Category, title: "Get everyone on the same page", label: "A repair agreement", text: "Technician: Washing machine service is ₹800. Parts are extra. Ask for approval before replacing anything. The visit is tomorrow at 10 AM. Customer: I understood ₹800 including parts. Please share the service receipt after the repair.", sourceName: "Repair conversation" },
+  { id: "repair", category: "agreement" as Category, title: "Get everyone on the same page", label: "A repair agreement", text: "Technician: Washing machine service is ₹800. Parts are extra. Ask for approval before replacing anything. The sample visit is on 14 December 2026 at 10 AM IST. Customer: I understood ₹800 including parts. Please share the service receipt after the repair.", sourceName: "Repair conversation" },
   { id: "school", category: "household" as Category, title: "Make sense of the paperwork", label: "A school notice", text: "School notice: Submit the excursion consent form by 15 December 2026. Attach a copy of the student's ID. The excursion fee is ₹500 and must be paid by 15 December 2026. A parent must review the details and sign the consent form before submission. Keep the payment receipt.", sourceName: "School excursion notice" },
   { id: "service", category: "service" as Category, title: "Get through the next form", label: "A service request", text: "Appliance service request: Prepare a service request for a washing machine that is not draining. Required details: customer name, contact number, address, model number, purchase date, and invoice. The customer must review all details before submitting. Keep the service request acknowledgment. The appliance model and purchase date have not been supplied.", sourceName: "Service request instructions" },
 ];
@@ -33,8 +33,8 @@ export function seedWorkspace(): Workspace {
 
 function sentenceList(text: string): string[] { return text.split(/(?<=[.!?\n])\s+/u).map(s => s.trim()).filter(Boolean); }
 function evidenceFor(text: string, expression: RegExp): string { return sentenceList(text).find(s => expression.test(s))?.slice(0, 600) ?? ""; }
-export function localAnalysis(text: string, category: Category, sourceName: string, sample = false): Case {
-  const source: Source = { id: uid(), name: sourceName, text, kind: "text", createdAt: now() };
+export function localAnalysis(text: string, category: Category, sourceName: string, sample = false, capturedAt = new Date()): Case {
+  const source: Source = { id: uid(), name: sourceName, text, kind: "text", createdAt: capturedAt.toISOString() };
   const facts: Fact[] = [];
   const tasks: Task[] = [];
   const conflicts: Conflict[] = [];
@@ -53,7 +53,11 @@ export function localAnalysis(text: string, category: Category, sourceName: stri
   let due: string | null = null;
   let dueLabel = "Set a date";
   if (dates[0]) { const parsed = new Date(`${dates[0]} 12:00:00 GMT+0530`); if (!isNaN(parsed.getTime())) { due = parsed.toISOString().slice(0,10); dueLabel = dates[0]; addFact("Date mentioned", dates[0], sentenceList(text).find(s => s.includes(dates[0])) ?? dates[0]); } }
-  if (/\btomorrow\b/i.test(text) && !due) { due = dueDate(1); dueLabel = "Tomorrow · verify the time"; addFact("Relative date", "Tomorrow (relative to capture)", evidenceFor(text, /tomorrow/i)); }
+  if (/\btomorrow\b/i.test(text) && !due) {
+    due = dueDate(1, capturedAt);
+    dueLabel = "Tomorrow · verify the time";
+    addFact("Relative date", `${new Date(due).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" })} IST · relative to capture`, evidenceFor(text, /tomorrow/i));
+  }
   const required = evidenceFor(text, /required details|attach|bring|documents required/i);
   if (required) addFact("What to prepare", required.replace(/^.*?(?:Required details:|Attach)\s*/i, ""), required);
   if (category === "agreement") {

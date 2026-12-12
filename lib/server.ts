@@ -11,7 +11,7 @@ export function checkOrigin(request: Request) {
   if ((origin && origin !== expected) || request.headers.get("sec-fetch-site") === "cross-site") throw new AppError("This action must come from your Vachan workspace.", 403);
 }
 export function json(data: unknown, status = 200) { return Response.json(data, { status, headers: { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Vary": "Cookie" } }); }
-export function failure(error: unknown) { if (!(error instanceof AppError)) console.error("Vachan request failure:", error instanceof Error ? error.message : "Unknown error"); return json({ error: error instanceof AppError ? error.message : "We could not complete that action. Your saved work is unchanged." }, error instanceof AppError ? error.status : 500); }
+export function failure(error: unknown) { if (!(error instanceof AppError)) console.error("Vachan request failure:", error instanceof Error ? error.message : "Unknown error"); return json({ error: error instanceof AppError ? error.message : "We could not complete that action. Your saved work is unchanged.", provider: error instanceof AppError ? error.provider : undefined }, error instanceof AppError ? error.status : 500); }
 export async function limitedJson(request: Request, limit = 100000) {
   if (!request.headers.get("content-type")?.includes("application/json")) throw new AppError("JSON input is required.", 415);
   if (Number(request.headers.get("content-length") || 0) > limit) throw new AppError("This request is too large.", 413);

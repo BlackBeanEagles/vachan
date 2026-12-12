@@ -6,6 +6,12 @@ Voice-friendly assistance for understanding documents, agreeing on terms, and fo
 
 One case connects original sources, extracted terms, unresolved questions, proposed actions, revision-specific confirmations, and self-reported completion references. Three example journeys cover service agreements, household paperwork, and digital-service preparation.
 
+The public **Try the repair case** demo walks through a fictional ₹800 quote, shows the exact wording behind its terms, and lets visitors confirm the sample terms and file a sample receipt without signing in.
+
+## Voice evidence for the submission
+
+A live test used a [synthetic Hindi-English repair clip](public/editorial/voice-repair.wav). Gnani Timbre generated the clip and Gnani Prisma v3.0 transcribed it in 4.7 seconds. The existing Vachan analysis path sent that transcript to Featherless using Qwen3.8-27B. It returned in 19.8 seconds and cited the original wording for the ₹800 service cost, parts charged separately, and approval before replacement. It also flagged the disagreement about whether parts were included. These timings describe this one run. The [captured transcript and extraction](app/repair-voice-result.json) are shown on the homepage.
+
 ## Run locally
 
 Requires Node 22.13 or newer. Install dependencies with `npm install`.

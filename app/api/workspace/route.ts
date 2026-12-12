@@ -7,10 +7,10 @@ export async function GET() {
   try { const user = await identify(); const workspace = await loadWorkspace(user.userId); return json({ ...workspace, user: { name: user.displayName, email: user.email }, connections: connections(runtimeEnv()) }); } catch (e) { return failure(e); }
 }
 const input = z.discriminatedUnion("op", [
-  z.object({ op: z.literal("create"), text: z.string().min(15).max(18000), name: z.string().min(1).max(140), category: z.enum(["agreement","household","service"]), provider: z.enum(["auto","basic","featherless","prune","adaption"]).default("auto"), kind: z.enum(["text","voice","document"]).default("text"), language:z.enum(["en-IN","hi-IN","bn-IN","gu-IN","kn-IN","ml-IN","mr-IN","pa-IN","ta-IN","te-IN"]).default("en-IN") }),
+  z.object({ op: z.literal("create"), text: z.string().min(15).max(18000), name: z.string().min(1).max(140), category: z.enum(["agreement","household","service"]), provider: z.enum(["auto","basic","featherless","prune","adaption"]).default("auto"), kind: z.enum(["text","voice","document"]).default("text"), sample: z.boolean().default(false), language:z.enum(["en-IN","hi-IN","bn-IN","gu-IN","kn-IN","ml-IN","mr-IN","pa-IN","ta-IN","te-IN"]).default("en-IN") }),
   z.object({ op: z.literal("task"), caseId: z.string(), taskId: z.string(), done: z.boolean(), receipt: z.string().max(1000).optional() }),
   z.object({ op: z.literal("resolve"), caseId: z.string(), conflictId: z.string(), resolution: z.string().min(5).max(1500) }),
-  z.object({ op: z.literal("confirm"), caseId: z.string() }),
+  z.object({ op: z.literal("confirm"), caseId: z.string(), revision: z.number().int().positive().optional() }),
   z.object({ op: z.literal("amend"), caseId: z.string(), text: z.string().min(5).max(5000) }),
   z.object({ op: z.literal("answer"), caseId: z.string(), question: z.string().min(1).max(600), answer:z.string().min(2).max(1500) }),
   z.object({ op: z.literal("reset"), sample: z.boolean() }),
@@ -28,6 +28,7 @@ export async function POST(request: Request) {
       await rateLimit(user.userId);
       const item = await analyze(data.text, data.category, data.name, runtimeEnv(), data.provider, data.language);
       item.sources[0].kind = data.kind;
+      item.sample = data.sample;
       state.cases.unshift(item); createdId = item.id;
       state.activity.unshift(activity("A new case is ready", `${item.title} · ${item.engine}`, item.id));
     } else {
@@ -46,6 +47,7 @@ export async function POST(request: Request) {
         state.activity.unshift(activity("Clarification proposed", "The record changed. Both parties must confirm the current revision.", item.id));
       }
       if (data.op === "confirm") {
+        if (data.revision !== undefined && data.revision !== item.revision) throw new AppError("This case has a newer revision. Refresh and review the updated terms.",409);
         if (item.conflicts.some(c => !c.resolved)) throw new AppError("Resolve the conflicting terms before confirming this revision.");
         item.ownConfirmed = true; state.activity.unshift(activity("You confirmed this revision", `${item.title} · Revision ${item.revision}. The other party has not been confirmed by this action.`, item.id));
       }

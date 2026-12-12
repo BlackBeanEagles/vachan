@@ -1,7 +1,9 @@
 "use client";
 
-import { useRef, useState, type PointerEvent } from "react";
-import { ArrowDown, ArrowUpRight, AudioLines, CalendarDays, Check, FileText, ListChecks, Mic, Plus, ScanLine } from "lucide-react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { ArrowDown, ArrowUpRight, AudioLines, CalendarDays, FileText, ListChecks, Mic, Pause, Play, Plus, ScanLine } from "lucide-react";
+import RepairDemo from "./repair-demo";
+import voiceResult from "./repair-voice-result.json";
 
 const artifacts = [
   { id: "voice", kind: "Voice note", title: "The ₹800 repair", graphic: "00:19", note: "Listen for a condition", excerpt: "Service is ₹800. Parts are extra. Ask for approval before replacing anything.", outcome: "Separate the labour quote from replacement parts and flag the approval requirement.", example: "repair" },
@@ -117,13 +119,11 @@ function Discovery({ workspacePath }: { workspacePath: string }) {
   </section>;
 }
 
-function CaseStory({ workspacePath }: { workspacePath: string }) {
+function CaseStory() {
   const [stageIndex, setStageIndex] = useState(0);
-  const [resolution, setResolution] = useState<null | "labour" | "confirm">(null);
   const stage = stages[stageIndex];
 
-  return <>
-    <section className="ed-story" id="how-it-works" aria-labelledby="story-title">
+  return <section className="ed-story" id="how-it-works" aria-labelledby="story-title">
       <div className="ed-section">
         <div className="ed-section-head">
           <span className="ed-kicker">How it works</span>
@@ -145,48 +145,60 @@ function CaseStory({ workspacePath }: { workspacePath: string }) {
           </figure>
         </div>
       </div>
-    </section>
-    <section className="ed-section ed-clarify" aria-labelledby="clarify-title">
-      <div className="ed-section-head">
-        <span className="ed-kicker">Try the clarification</span>
-        <h2 id="clarify-title">Same quote. <em>Different meaning.</em></h2>
-        <p>The disagreement is about what ₹800 covers. Choose the next step in this fictional repair.</p>
-      </div>
-      <div className="ed-comparison">
-        <blockquote><span className="ed-mono">Customer</span><p>“I understood ₹800 <mark>including parts.</mark>”</p></blockquote>
-        <blockquote><span className="ed-mono">Technician</span><p>“Service is ₹800. <mark>Parts are extra.</mark>”</p></blockquote>
-      </div>
-      <div className="ed-responses" aria-label="Sample clarification responses">
-        <button type="button" aria-pressed={resolution === "labour"} onClick={() => setResolution("labour")}>Propose labour only</button>
-        <button type="button" aria-pressed={resolution === "confirm"} onClick={() => setResolution("confirm")}>Ask for an itemized quote</button>
-      </div>
-      {resolution && <div key={resolution} className="ed-clarification-result" role="status">
-        <span className="ed-mono">{resolution === "labour" ? "Draft revision · Awaiting confirmation" : "Open question · Awaiting a reply"}</span>
-        <strong>{resolution === "labour" ? "₹800 covers labour. Confirm the parts price before proceeding." : "Which parts may need replacement, and what will each cost?"}</strong>
-        <a className="ed-link" href={`${workspacePath}?example=repair`}>Try the full repair workflow <ArrowUpRight size={16} /></a>
-      </div>}
-    </section>
-  </>;
+    </section>;
 }
 
-function Completion() {
-  const [filed, setFiled] = useState(false);
-  return <section className="ed-proof" id="proof" aria-labelledby="proof-title">
-    <div className="ed-section ed-proof-inner">
+function VoiceEvidence() {
+  return <section className="ed-story" id="voice-evidence" aria-labelledby="voice-evidence-title">
+    <div className="ed-section">
       <div className="ed-section-head">
-        <span className="ed-kicker">Completion record</span>
-        <h2 id="proof-title">Done means <em>documented.</em></h2>
-        <p>Keep the source, the decision, and the completion reference attached to the same case.</p>
-        <button className="ed-button ed-button-inverse" type="button" aria-pressed={filed} onClick={() => setFiled(!filed)}>{filed ? "Reset sample receipt" : "File sample receipt"} {filed ? <Check size={17} /> : <Plus size={17} />}</button>
+        <span className="ed-kicker">Recorded provider test</span>
+        <h2 id="voice-evidence-title">From audio to <em>evidence.</em></h2>
+        <p>Gnani transcribed a synthetic Hindi-English repair conversation. Featherless extracted the amount, parts condition, and approval requirement, and flagged the disagreement.</p>
       </div>
-      <div className="ed-proof-sheet" aria-live="polite">
-        <span className="ed-mono">Fictional example</span>
-        <h3>Washing machine repair</h3>
-        <dl><div><dt>Source</dt><dd>Technician’s quote</dd></div><div><dt>Term</dt><dd>₹800 for labour</dd></div><div><dt>Completion ref.</dt><dd>{filed ? "SR–1042" : "Awaiting reference"}</dd></div></dl>
-        {filed && <span className="ed-stamp"><Check size={22} /> Sample filed</span>}
+      <div className="ed-voice-proof">
+        <div>
+          <h3>Hear the original audio</h3>
+          <audio src="/editorial/voice-repair.wav" controls preload="none" aria-label="Synthetic Hindi-English repair conversation" />
+          <p className="ed-mono">{voiceResult.gnani.model} transcript</p>
+          <blockquote lang="hi">{voiceResult.gnani.transcript}</blockquote>
+        </div>
+        <div>
+          <h3>See what Featherless extracted</h3>
+          <dl>{voiceResult.featherless.facts.map((fact) => <div key={fact.label}>
+            <dt>{fact.label}</dt><dd><strong>{fact.value}</strong><span lang="hi">“{fact.quote}”</span></dd>
+          </div>)}</dl>
+          <p className="ed-voice-conflict"><strong>Disagreement flagged.</strong> {voiceResult.featherless.conflicts[0].title}.</p>
+        </div>
       </div>
     </div>
   </section>;
+}
+
+function CinematicThread() {
+  const frame = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (!frame.current) return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(frame.current);
+    return () => observer.disconnect();
+  }, []);
+
+  return <figure className="ed-cinema" ref={frame} data-playing={visible && !paused}>
+    <div className="ed-cinema-frame">
+      <img src="/editorial/red-thread-panorama.webp" width="2172" height="724" loading="lazy" decoding="async" alt="A terracotta thread links a shop purchase, a repair quotation, a freelance document review, and the handing over of a receipt." />
+    </div>
+    <figcaption>
+      <span>From a conversation to the proof you keep.</span>
+      <button className="ed-link" type="button" onClick={() => setPaused(!paused)}>
+        {paused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
+        {paused ? "Play sequence" : "Pause sequence"}
+      </button>
+    </figcaption>
+  </figure>;
 }
 
 export default function Editorial({ workspacePath = "/workspace" }: { workspacePath?: string }) {
@@ -201,8 +213,8 @@ export default function Editorial({ workspacePath = "/workspace" }: { workspaceP
         <div className="ed-hero-copy">
           <span className="ed-kicker"><Mic size={16} /> Voice, documents & decisions</span>
           <h1 id="hero-title">Words become <em>actions.</em></h1>
-          <p>Turn conversations and documents into clear agreements, next steps, and proof of what happened.</p>
-          <div className="ed-hero-links"><a className="ed-button" href={workspacePath}>Enter Vachan <ArrowUpRight size={18} /></a><a className="ed-link" href="#how-it-works">See how it works <ArrowDown size={17} /></a></div>
+          <p>Turn a voice note, notice, or agreement into clear terms you can check and next steps you can follow.</p>
+          <div className="ed-hero-links"><a className="ed-button" href="#repair-demo">Try the complete repair journey <ArrowDown size={18} /></a><a className="ed-link" href={workspacePath}>Open workspace <ArrowUpRight size={17} /></a></div>
         </div>
         <HeroReveal />
       </section>
@@ -211,9 +223,11 @@ export default function Editorial({ workspacePath = "/workspace" }: { workspaceP
         <a href={`${workspacePath}?example=school`}><CalendarDays size={17} /> Life admin <ArrowUpRight size={15} /></a>
         <a href={`${workspacePath}?example=service`}><ListChecks size={17} /> Digital services <ArrowUpRight size={15} /></a>
       </div>
+      <RepairDemo workspacePath={workspacePath} />
+      <VoiceEvidence />
+      <CinematicThread />
       <Discovery workspacePath={workspacePath} />
-      <CaseStory workspacePath={workspacePath} />
-      <Completion />
+      <CaseStory />
       <section className="ed-section ed-final">
         <h2>Bring something <em>you need to do.</em></h2>
         <a className="ed-button" href={workspacePath}>Enter Vachan <ArrowUpRight size={18} /></a>

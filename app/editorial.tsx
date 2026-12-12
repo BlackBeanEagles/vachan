@@ -79,7 +79,7 @@ function HeroReveal() {
   </figure>;
 }
 
-function Discovery() {
+function Discovery({ workspacePath }: { workspacePath: string }) {
   const [active, setActive] = useState(artifacts[0]);
   const preview = useRef<HTMLDivElement>(null);
   const selectArtifact = (artifact: typeof active) => {
@@ -111,13 +111,13 @@ function Discovery() {
         <blockquote>“{active.excerpt}”</blockquote>
         <span className="ed-mono ed-red">What Vachan can do</span>
         <p>{active.outcome}</p>
-        <a className="ed-link" href={`/workspace?example=${active.example}`}>Open sample in workspace <ArrowUpRight size={16} /></a>
+        <a className="ed-link" href={`${workspacePath}?example=${active.example}`}>Open sample in workspace <ArrowUpRight size={16} /></a>
       </div>
     </div>
   </section>;
 }
 
-function CaseStory() {
+function CaseStory({ workspacePath }: { workspacePath: string }) {
   const [stageIndex, setStageIndex] = useState(0);
   const [resolution, setResolution] = useState<null | "labour" | "confirm">(null);
   const stage = stages[stageIndex];
@@ -163,7 +163,7 @@ function CaseStory() {
       {resolution && <div key={resolution} className="ed-clarification-result" role="status">
         <span className="ed-mono">{resolution === "labour" ? "Draft revision · Awaiting confirmation" : "Open question · Awaiting a reply"}</span>
         <strong>{resolution === "labour" ? "₹800 covers labour. Confirm the parts price before proceeding." : "Which parts may need replacement, and what will each cost?"}</strong>
-        <a className="ed-link" href="/workspace?example=repair">Try the full repair workflow <ArrowUpRight size={16} /></a>
+        <a className="ed-link" href={`${workspacePath}?example=repair`}>Try the full repair workflow <ArrowUpRight size={16} /></a>
       </div>}
     </section>
   </>;
@@ -189,12 +189,12 @@ function Completion() {
   </section>;
 }
 
-export default function Editorial() {
+export default function Editorial({ workspacePath = "/workspace" }: { workspacePath?: string }) {
   return <div className="ed-site" id="top">
     <a className="ed-skip" href="#main">Skip to main content</a>
     <header className="ed-header">
       <a href="#top" className="ed-wordmark" aria-label="Vachan home"><AudioLines size={25} strokeWidth={2.1} /> vachan<span>.</span></a>
-      <nav aria-label="Explore Vachan"><a href="#explore">Explore</a><a href="#how-it-works">How it works</a><a href="/workspace" className="ed-header-cta">Workspace <ArrowUpRight size={17} /></a></nav>
+      <nav aria-label="Explore Vachan"><a href="#explore">Explore</a><a href="#how-it-works">How it works</a><a href={workspacePath} className="ed-header-cta">Workspace <ArrowUpRight size={17} /></a></nav>
     </header>
     <main id="main">
       <section className="ed-hero" aria-labelledby="hero-title">
@@ -202,23 +202,23 @@ export default function Editorial() {
           <span className="ed-kicker"><Mic size={16} /> Voice, documents & decisions</span>
           <h1 id="hero-title">Words become <em>actions.</em></h1>
           <p>Turn conversations and documents into clear agreements, next steps, and proof of what happened.</p>
-          <div className="ed-hero-links"><a className="ed-button" href="/workspace">Enter Vachan <ArrowUpRight size={18} /></a><a className="ed-link" href="#how-it-works">See how it works <ArrowDown size={17} /></a></div>
+          <div className="ed-hero-links"><a className="ed-button" href={workspacePath}>Enter Vachan <ArrowUpRight size={18} /></a><a className="ed-link" href="#how-it-works">See how it works <ArrowDown size={17} /></a></div>
         </div>
         <HeroReveal />
       </section>
       <div className="ed-index" aria-label="Use cases">
-        <a href="/workspace?example=repair"><AudioLines size={17} /> Agreements <ArrowUpRight size={15} /></a>
-        <a href="/workspace?example=school"><CalendarDays size={17} /> Life admin <ArrowUpRight size={15} /></a>
-        <a href="/workspace?example=service"><ListChecks size={17} /> Digital services <ArrowUpRight size={15} /></a>
+        <a href={`${workspacePath}?example=repair`}><AudioLines size={17} /> Agreements <ArrowUpRight size={15} /></a>
+        <a href={`${workspacePath}?example=school`}><CalendarDays size={17} /> Life admin <ArrowUpRight size={15} /></a>
+        <a href={`${workspacePath}?example=service`}><ListChecks size={17} /> Digital services <ArrowUpRight size={15} /></a>
       </div>
-      <Discovery />
-      <CaseStory />
+      <Discovery workspacePath={workspacePath} />
+      <CaseStory workspacePath={workspacePath} />
       <Completion />
       <section className="ed-section ed-final">
         <h2>Bring something <em>you need to do.</em></h2>
-        <a className="ed-button" href="/workspace">Enter Vachan <ArrowUpRight size={18} /></a>
+        <a className="ed-button" href={workspacePath}>Enter Vachan <ArrowUpRight size={18} /></a>
       </section>
     </main>
-    <footer className="ed-footer"><a href="#top" className="ed-wordmark" aria-label="Vachan home"><AudioLines size={21} /> vachan<span>.</span></a><a href="/workspace">Open workspace <ArrowUpRight size={15} /></a></footer>
+    <footer className="ed-footer"><a href="#top" className="ed-wordmark" aria-label="Vachan home"><AudioLines size={21} /> vachan<span>.</span></a><a href={workspacePath}>Open workspace <ArrowUpRight size={15} /></a></footer>
   </div>;
 }

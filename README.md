@@ -23,7 +23,7 @@ For a lightweight Windows preview, run `node scripts/dev-local.mjs`. It uses the
 
 ## Vercel
 
-`npm run build:vercel` builds the interactive homepage into `dist-vercel/`. Vercel reads the build command and output directory from `vercel.json` when importing this repository. The **Workspace** links redirect to the authenticated ChatGPT Sites workspace and preserve the selected sample in the query string. Workspace data and AI provider credentials stay on the ChatGPT Sites deployment.
+`npm run build:vercel` builds the interactive homepage into `dist-vercel/`. Vercel reads the build command and output directory from `vercel.json` when importing this repository. The **Workspace** links open the authenticated ChatGPT Sites workspace, with the selected sample if one was chosen. Workspace data and AI provider credentials stay on the ChatGPT Sites deployment.
 
 ## Provider routes
 

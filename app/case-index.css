@@ -21,6 +21,10 @@
 .vachan-workspace .fact:has(.source-link)::before{content:"";position:absolute;left:-10px;top:21px;bottom:21px;width:1px;background:#bb5747}
 .vachan-workspace .source-link{color:#87372a}
 .vachan-workspace .workspace-capture{color:var(--orange);padding:5px 10px;min-height:34px;white-space:nowrap}
+.vachan-workspace .topbar{gap:10px}
+.vachan-workspace .topbar>div:first-child,.vachan-workspace .breadcrumb,.vachan-workspace .breadcrumb strong{min-width:0}
+.vachan-workspace .topbar .breadcrumb{overflow:hidden}
+.vachan-workspace .topbar-actions{flex-shrink:0}
 .vachan-workspace .panel-heading h2,.vachan-workspace .confirmation-panel>h2,.vachan-workspace .modal h2{font:400 1.65rem/1.05 var(--v-display);letter-spacing:0}
 .vachan-workspace :focus-visible{outline-color:var(--v-red)}
 .case-thread{background:var(--paper);border:1px solid var(--v-line);border-top:2px solid var(--v-red);padding:12px 14px;margin-bottom:20px}

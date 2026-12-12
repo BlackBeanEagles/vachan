@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./editorial.css";
 
 export const metadata: Metadata = {
-  title: "Vachan — Everyday, handled",
+  title: "Vachan — Words into action",
   description: "Turn conversations and documents into clear commitments, approved actions, and verifiable outcomes.",
   icons: {
     icon: "/favicon.svg",

@@ -19,7 +19,7 @@ await build({entryPoints:{workspace:'app/api/workspace/route.ts',share:'app/api/
 const modules=Object.fromEntries(await Promise.all(['workspace','share','voice','review','auth'].map(async name=>[name,await import(pathToFileURL(resolve(`work/local-api/${name}.js`)).href)])));
 const apiPlugin={name:'vachan-local-api',configureServer(server){server.middlewares.use(async(req,res,next)=>{
   const url=new URL(req.url??'/','http://'+req.headers.host);
-  if(url.pathname==='/'||url.pathname.startsWith('/review/')){req.url='/local-preview/index.html';return next();}
+  if(url.pathname==='/'||url.pathname==='/workspace'||url.pathname.startsWith('/review/')){req.url='/local-preview/index.html';return next();}
   if(!url.pathname.startsWith('/api/'))return next();
   const name=url.pathname.split('/')[2],route=modules[name],method=req.method??'GET';
   if(!route||!['GET','POST'].includes(method)||!route[method]){res.statusCode=404;res.end('Not found');return;}

@@ -178,7 +178,7 @@ function VoiceEvidence() {
 function CinematicThread() {
   const frame = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     if (!frame.current) return;
@@ -187,15 +187,15 @@ function CinematicThread() {
     return () => observer.disconnect();
   }, []);
 
-  return <figure className="ed-cinema" ref={frame} data-playing={visible && !paused}>
+  return <figure className="ed-cinema" id="red-thread-film" ref={frame} data-motion={playing} data-playing={visible && playing}>
     <div className="ed-cinema-frame">
       <img src="/editorial/red-thread-panorama.webp" width="2172" height="724" loading="lazy" decoding="async" alt="A terracotta thread links a shop purchase, a repair quotation, a freelance document review, and the handing over of a receipt." />
     </div>
     <figcaption>
       <span>From a conversation to the proof you keep.</span>
-      <button className="ed-link" type="button" onClick={() => setPaused(!paused)}>
-        {paused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
-        {paused ? "Play sequence" : "Pause sequence"}
+      <button className="ed-link" type="button" onClick={() => setPlaying(!playing)}>
+        {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+        {playing ? "Pause camera movement" : "Play camera movement"}
       </button>
     </figcaption>
   </figure>;
@@ -215,6 +215,7 @@ export default function Editorial({ workspacePath = "/workspace" }: { workspaceP
           <h1 id="hero-title">Words become <em>actions.</em></h1>
           <p>Turn a voice note, notice, or agreement into clear terms you can check and next steps you can follow.</p>
           <div className="ed-hero-links"><a className="ed-button" href="#repair-demo">Try the complete repair journey <ArrowDown size={18} /></a><a className="ed-link" href={workspacePath}>Open workspace <ArrowUpRight size={17} /></a></div>
+          <a className="ed-link ed-cinema-jump" href="#red-thread-film"><Play size={15} aria-hidden="true" /> See the red-thread sequence</a>
         </div>
         <HeroReveal />
       </section>
@@ -224,8 +225,8 @@ export default function Editorial({ workspacePath = "/workspace" }: { workspaceP
         <a href={`${workspacePath}?example=service`}><ListChecks size={17} /> Digital services <ArrowUpRight size={15} /></a>
       </div>
       <RepairDemo workspacePath={workspacePath} />
-      <VoiceEvidence />
       <CinematicThread />
+      <VoiceEvidence />
       <Discovery workspacePath={workspacePath} />
       <CaseStory />
       <section className="ed-section ed-final">

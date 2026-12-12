@@ -1,5 +1,6 @@
 import vinext from "vinext";
 import { defineConfig } from "vite";
+import { fileURLToPath } from "node:url";
 import { readExecutionProfile } from "./scripts/execution-profile.mjs";
 import { configureToolEnvironment } from "./scripts/tool-environment.mjs";
 import { sites } from "./scripts/vite/sites-vite-plugin";
@@ -16,6 +17,7 @@ export default defineConfig(async () => {
   const { cloudflare } = await import("@cloudflare/vite-plugin");
 
   return {
+    resolve: { alias: { "#vachan-platform": fileURLToPath(new URL("./lib/platform-sites.ts", import.meta.url)) } },
     server: {
       host: managedLinux ? "0.0.0.0" : "127.0.0.1",
       ...(managedLinux ? { allowedHosts: ["terminal.local"] } : {}),

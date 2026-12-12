@@ -2,7 +2,7 @@ import { z } from "zod";
 import { localAnalysis, uid, type Case, type Category } from "./domain";
 
 export class AppError extends Error { constructor(message: string, public status = 400, public provider?: string) { super(message); } }
-export type RuntimeEnv = Cloudflare.Env;
+export type RuntimeEnv = Omit<Cloudflare.Env, "DB">;
 const short = z.string().max(600);
 const analysisSchema = z.object({
   title: z.string().min(1).max(100), summary: z.string().min(1).max(800),

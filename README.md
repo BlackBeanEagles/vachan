@@ -29,7 +29,9 @@ For a lightweight Windows preview, run `node scripts/dev-local.mjs`. It uses the
 
 ## Vercel
 
-`npm run build:vercel` builds the interactive homepage into `dist-vercel/`. Vercel reads the build command and output directory from `vercel.json` when importing this repository. The **Workspace** links open the authenticated ChatGPT Sites workspace, with the selected sample if one was chosen. Workspace data and AI provider credentials stay on the ChatGPT Sites deployment.
+`npm run build:vercel` builds the complete Next.js app, including sign-in, workspace, API, and review routes. Connect the GitHub repository to the Vercel project and use `main` as the production branch. Pushes to that branch trigger the production build in `vercel.json`.
+
+Set `DATABASE_URL` (or `POSTGRES_URL`) from a Neon Postgres database and add the provider keys you want to enable as Vercel server environment variables. The app initializes its schema in that database. Creating a Vachan username and passphrase opens an independent workspace. Existing ChatGPT Sites records remain on their original account and storage.
 
 ## Provider routes
 
@@ -40,13 +42,13 @@ For a lightweight Windows preview, run `node scripts/dev-local.mjs`. It uses the
 - Adaption: optional custom-model adapter. It requires actual training plus a verified compatible HTTPS endpoint on an official Adaption host. The adapter alone is not evidence of training or sponsor usage.
 - Basic extraction: limited English text patterns, labeled on every case. It does not call an AI provider.
 
-Credential presence is shown as **Configured**, not as verified connectivity. Real provider, model, latency, token count, and returned gateway receipt are attached to an analyzed case when available. Configure hosted values using Sites secrets; local `.dev.vars` is never deployed.
+**Configured** indicates that the provider credentials are present. A successful analysis records its provider, model, latency, token count, and gateway receipt when available. Store hosted credentials in the deployment's server environment. Keep local `.dev.vars` out of Git.
 
 ## Storage and security
 
-Cloudflare D1 stores a workspace per authenticated user. Queries use bound parameters. Owner identity comes from the hosted authentication boundary, never a browser-supplied owner field. Mutations reject cross-origin browser requests. Processing routes have an hourly per-user limit. Workspace writes use optimistic version checks to prevent concurrent overwrites. Source text is untrusted input and rendered as text, never HTML.
+Vercel uses Neon Postgres and the legacy Sites deployment uses Cloudflare D1. Both store a workspace per authenticated user and bind query parameters. The server derives owner identity from the session. Mutations reject cross-origin browser requests. Processing routes have an hourly per-user limit. Workspace writes use optimistic version checks to prevent concurrent overwrites. The browser renders source text as text.
 
-Review links contain a random capability; only its SHA-256 hash is stored. Links expire in seven days and are tied to a case revision. They expose only review terms, not the full workspace. The owner cannot confirm as the other party. Recipient access to the Site is still required: a link does not bypass owner-private hosting. Changing terms resets confirmations and invalidates older review links.
+Review links contain a random capability, and the database stores its SHA-256 hash. Links expire in seven days and are tied to a case revision. They expose the terms for review. A second signed-in account provides the other-party confirmation. Changing terms resets confirmations and invalidates older review links.
 
 This is a functional hackathon foundation, not a security certification. Security scan results and custom-model improvements must be demonstrated separately.
 

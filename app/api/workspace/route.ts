@@ -4,7 +4,7 @@ import { activity, emptyWorkspace, now, seedWorkspace, uid } from "../../../lib/
 import { checkOrigin, failure, identify, json, limitedJson, loadWorkspace, rateLimit, runtimeEnv, saveWorkspace } from "../../../lib/server";
 export const dynamic = "force-dynamic";
 export async function GET() {
-  try { const user = await identify(); const workspace = await loadWorkspace(user.userId); return json({ ...workspace, user: { name: user.displayName, email: user.email }, connections: connections(runtimeEnv()) }); } catch (e) { return failure(e); }
+  try { const user = await identify(); const workspace = await loadWorkspace(user.userId); return json({ ...workspace, user: { name: user.displayName }, connections: connections(runtimeEnv()) }); } catch (e) { return failure(e); }
 }
 const input = z.discriminatedUnion("op", [
   z.object({ op: z.literal("create"), text: z.string().min(15).max(18000), name: z.string().min(1).max(140), category: z.enum(["agreement","household","service"]), provider: z.enum(["auto","basic","featherless","prune","adaption"]).default("auto"), kind: z.enum(["text","voice","document"]).default("text"), sample: z.boolean().default(false), language:z.enum(["en-IN","hi-IN","bn-IN","gu-IN","kn-IN","ml-IN","mr-IN","pa-IN","ta-IN","te-IN"]).default("en-IN") }),

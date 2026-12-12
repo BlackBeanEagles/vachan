@@ -8,6 +8,14 @@
 .ed-site button,.ed-site a{touch-action:manipulation}
 .ed-site :focus-visible{outline:2px solid var(--v-red);outline-offset:5px}
 .ed-site section[id]{scroll-margin-top:20px}
+.ed-auth{display:grid;align-content:start;justify-items:start;gap:30px;padding:clamp(20px,6vw,80px)}
+.ed-auth-sheet{width:min(100%,540px);padding:clamp(20px,5vw,42px);background:var(--paper);border:1px solid var(--v-line);border-top:3px solid var(--v-red)}
+.ed-auth-sheet h1{font:400 clamp(2.5rem,6vw,4.25rem)/.92 var(--v-display);margin:12px 0}
+.ed-auth-sheet form{margin:22px 0;display:grid;gap:12px}
+.ed-auth-sheet form input{border-radius:0}
+.ed-auth-sheet .ed-link{display:flex;width:fit-content;padding:6px 0;text-align:left}
+.ed-auth-hint{font-size:.78rem;color:var(--muted)}
+.ed-auth-error{color:var(--v-red);font-weight:700}
 .ed-skip{position:fixed;top:10px;left:10px;transform:translateY(-160%);z-index:10;color:white;background:var(--v-ink);padding:12px 18px}
 .ed-skip:focus{transform:none}
 .ed-header,.ed-hero,.ed-index,.ed-section,.ed-footer{max-width:1540px;margin-inline:auto;width:calc(100% - clamp(40px,8.8vw,144px))}
@@ -190,14 +198,15 @@
 .ed-voice-proof dd span{display:block;color:#45483d;margin-top:4px}
 .ed-voice-conflict{border-left:2px solid var(--v-red);padding-left:10px;margin:14px 0 0;font-size:.86rem}
 .ed-cinema{margin:0;background:var(--v-paper)}
+.ed-cinema-jump{margin-top:16px}
 .ed-cinema-frame{position:relative;overflow:hidden;aspect-ratio:21/9;container-type:inline-size;background:#5a4636}
-.ed-cinema-frame img{position:absolute;top:0;left:0;width:max(150%,880px);max-width:none;height:100%;object-fit:cover;object-position:center 43%;animation:ed-panorama 48s ease-in-out infinite;animation-play-state:paused}
+.ed-cinema-frame img{position:absolute;top:0;left:0;width:max(150%,880px);max-width:none;height:100%;object-fit:cover;object-position:center 43%;animation:ed-panorama 26s linear infinite;animation-play-state:paused}
 .ed-cinema[data-playing="true"] img{animation-play-state:running}
 .ed-cinema figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding:11px clamp(20px,4.4vw,72px);border-bottom:1px solid var(--v-line);color:#4e5147}
 .ed-cinema figcaption span{font-size:.85rem}
 @keyframes ed-panorama{0%,100%{transform:translateX(0)}50%{transform:translateX(calc(100cqw - 100%))}}
 @keyframes ed-disagreement{from{background:#ffcbbd}to{background:transparent}}
-@media(prefers-reduced-motion:reduce){.ed-cinema figcaption button{display:none}.ed-cinema-frame img{width:100%;object-fit:cover}}
+@media(prefers-reduced-motion:reduce){.ed-cinema[data-motion="false"] img{width:100%}.ed-site .ed-cinema[data-motion="true"] img{animation:ed-panorama 26s linear infinite!important;animation-play-state:paused!important}.ed-site .ed-cinema[data-playing="true"] img{animation-play-state:running!important}}
 .ed-final{display:flex;align-items:center;justify-content:space-between;gap:22px}
 .ed-final h2{margin:0}
 .ed-final .ed-button{flex-shrink:0}

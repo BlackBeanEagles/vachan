@@ -1,10 +1,9 @@
-import { env } from "cloudflare:workers";
-import { getChatGPTUser } from "../app/chatgpt-auth";
-import { AppError, type RuntimeEnv } from "./ai";
+import { getPlatformUser, runtimeEnv } from "#vachan-platform";
+import { AppError } from "./ai";
 import { seedWorkspace, type Workspace } from "./domain";
 
-export const runtimeEnv = () => env as RuntimeEnv;
-export async function identify() { const user = await getChatGPTUser(); if (!user) throw new AppError("Please sign in to your workspace.", 401); return user; }
+export { runtimeEnv };
+export async function identify() { const user = await getPlatformUser(); if (!user) throw new AppError("Please sign in to your workspace.", 401); return user; }
 export function checkOrigin(request: Request) {
   const origin = request.headers.get("origin");
   const expected = new URL(request.url).origin;
@@ -23,7 +22,7 @@ export async function loadWorkspace(ownerId: string) {
   let row = await db.prepare("SELECT state_json, version FROM workspaces WHERE owner_id = ?").bind(ownerId).first<{ state_json: string; version: number }>();
   if (!row) {
     const state = seedWorkspace();
-    await db.prepare("INSERT OR IGNORE INTO workspaces (owner_id,state_json,version,updated_at) VALUES (?,?,1,?)").bind(ownerId, JSON.stringify(state), new Date().toISOString()).run();
+    await db.prepare("INSERT INTO workspaces (owner_id,state_json,version,updated_at) VALUES (?,?,1,?) ON CONFLICT(owner_id) DO NOTHING").bind(ownerId, JSON.stringify(state), new Date().toISOString()).run();
     row = await db.prepare("SELECT state_json, version FROM workspaces WHERE owner_id = ?").bind(ownerId).first<{ state_json: string; version: number }>();
   }
   if (!row) throw new AppError("The workspace is temporarily unavailable.", 503);
@@ -35,9 +34,9 @@ export async function saveWorkspace(ownerId: string, state: Workspace, version: 
   if (!result.meta.changes) throw new AppError("Your workspace changed in another tab. Refresh and try again.", 409);
   return { state, version: version + 1 };
 }
-export async function rateLimit(ownerId: string) {
+export async function rateLimit(ownerId: string, limit = 60) {
   const period = new Date().toISOString().slice(0, 13);
   const result = await runtimeEnv().DB.prepare("INSERT INTO usage_limits (owner_id,period,requests) VALUES (?,?,1) ON CONFLICT(owner_id,period) DO UPDATE SET requests=requests+1 RETURNING requests").bind(ownerId,period).first<{ requests: number }>();
-  if (result && result.requests > 60) throw new AppError("You have reached the hourly processing limit. Please try again later.", 429);
+  if (result && result.requests > limit) throw new AppError("You have reached the hourly limit. Please try again later.", 429);
 }
 export async function hashToken(token: string) { const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)); return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2,"0")).join(""); }

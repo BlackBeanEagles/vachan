@@ -1,13 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "buildCommand": "npm run build:vercel",
-  "outputDirectory": "dist-vercel",
-  "redirects": [
-    {
-      "source": "/workspace",
-      "destination": "https://vachan-everyday-action.meshedfig4.chatgpt.site/workspace",
-      "permanent": false
-    }
-  ]
+  "framework": "nextjs",
+  "buildCommand": "npm run build:vercel"
 }

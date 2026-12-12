@@ -202,6 +202,7 @@
   color: #fff5e4;
   --ed-coral: #ffad97;
   --ed-rule: #fff5e46b;
+  --ed-pan-duration: 48s;
 }
 .ed-panorama {
   position: fixed;
@@ -226,7 +227,7 @@
   height: 100%;
   object-fit: cover;
   object-position: center 42%;
-  animation: ed-panorama 48s linear infinite alternate;
+  animation: ed-panorama var(--ed-pan-duration) linear infinite alternate;
 }
 @keyframes ed-panorama { to { transform: translateX(calc(100cqw - 100%)); } }
 .ed-cinematic[data-background-motion="paused"] .ed-panorama-image { animation-play-state: paused; }
@@ -326,4 +327,8 @@
 @media(prefers-reduced-motion:reduce){
   .ed-site :not(.ed-panorama-image), .ed-site *::before { animation:none!important;transition:none!important;scroll-behavior:auto!important; }
   .ed-cinematic:not([data-background-motion="playing"]) .ed-panorama-image { animation-play-state: paused; }
+  .ed-cinematic[data-background-motion="playing"] .ed-panorama-image {
+    animation-duration: var(--ed-pan-duration)!important;
+    animation-iteration-count: infinite!important;
+  }
 }

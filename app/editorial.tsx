@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
 import { ArrowDown, ArrowUpRight, AudioLines, CalendarDays, FileText, ListChecks, Mic, Pause, Play, Plus, ScanLine } from "lucide-react";
 import RepairDemo from "./repair-demo";
 import voiceResult from "./repair-voice-result.json";
@@ -46,10 +46,6 @@ function HeroReveal() {
   return <figure className="ed-hero-figure">
     <div className="ed-hero-scene" ref={surface} onPointerMove={followPointer} onPointerLeave={resetPointer} data-revealed={revealed}>
       <div className="ed-scene-layer ed-raw" aria-hidden={revealed}>
-        <picture className="ed-bench">
-          <source media="(max-width: 700px)" srcSet="/editorial/repair-bench-small.webp" />
-          <img src="/editorial/repair-bench.webp" alt="" width="1380" height="920" fetchPriority="high" />
-        </picture>
         <span className="ed-sample-label">Fictional repair conversation</span>
         <div className="ed-voice-slip">
           <AudioLines size={18} /> <span>VOICE NOTE</span><VoicePrint />
@@ -75,7 +71,7 @@ function HeroReveal() {
       <span className="ed-reveal-cursor" aria-hidden="true"><Plus size={15} /></span>
     </div>
     <figcaption>
-      <span><span className="ed-caption-dot" /> <span className="ed-pointer-hint">Move across the image to preview</span><span className="ed-touch-hint">Switch between source and result</span></span>
+      <span><span className="ed-caption-dot" /> <span className="ed-pointer-hint">Move across the notes to preview</span><span className="ed-touch-hint">Switch between source and result</span></span>
       <button type="button" aria-pressed={revealed} aria-controls="organized-example" onClick={() => { resetPointer(); setRevealed(!revealed); }}><ScanLine size={16} />{revealed ? "Show original" : "Reveal agreement"}</button>
     </figcaption>
   </figure>;
@@ -175,34 +171,27 @@ function VoiceEvidence() {
   </section>;
 }
 
-function CinematicThread() {
-  const frame = useRef<HTMLElement>(null);
-  const [visible, setVisible] = useState(false);
-  const [playing, setPlaying] = useState(false);
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
-  useEffect(() => {
-    if (!frame.current) return;
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
-    observer.observe(frame.current);
-    return () => observer.disconnect();
-  }, []);
-
-  return <figure className="ed-cinema" id="red-thread-film" ref={frame} data-motion={playing} data-playing={visible && playing}>
-    <div className="ed-cinema-frame">
-      <img src="/editorial/red-thread-panorama.webp" width="2172" height="724" loading="lazy" decoding="async" alt="A terracotta thread links a shop purchase, a repair quotation, a freelance document review, and the handing over of a receipt." />
-    </div>
-    <figcaption>
-      <span>From a conversation to the proof you keep.</span>
-      <button className="ed-link" type="button" onClick={() => setPlaying(!playing)}>
-        {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
-        {playing ? "Pause camera movement" : "Play camera movement"}
-      </button>
-    </figcaption>
-  </figure>;
+function subscribeToMotionPreference(onChange: () => void) {
+  const preference = window.matchMedia(reducedMotionQuery);
+  preference.addEventListener("change", onChange);
+  return () => preference.removeEventListener("change", onChange);
 }
 
 export default function Editorial({ workspacePath = "/workspace" }: { workspacePath?: string }) {
-  return <div className="ed-site" id="top">
+  const reducesMotion = useSyncExternalStore(
+    subscribeToMotionPreference,
+    () => window.matchMedia(reducedMotionQuery).matches,
+    () => false,
+  );
+  const [motionOverride, setMotionOverride] = useState<boolean | null>(null);
+  const playing = motionOverride ?? !reducesMotion;
+
+  return <div className="ed-site ed-cinematic" id="top" data-background-motion={motionOverride === null ? "auto" : playing ? "playing" : "paused"}>
+    <div className="ed-panorama" aria-hidden="true">
+      <img className="ed-panorama-image" src="/editorial/red-thread-panorama.webp" width="2172" height="724" fetchPriority="high" decoding="async" alt="" />
+    </div>
     <a className="ed-skip" href="#main">Skip to main content</a>
     <header className="ed-header">
       <a href="#top" className="ed-wordmark" aria-label="Vachan home"><AudioLines size={25} strokeWidth={2.1} /> vachan<span>.</span></a>
@@ -215,7 +204,6 @@ export default function Editorial({ workspacePath = "/workspace" }: { workspaceP
           <h1 id="hero-title">Words become <em>actions.</em></h1>
           <p>Turn a voice note, notice, or agreement into clear terms you can check and next steps you can follow.</p>
           <div className="ed-hero-links"><a className="ed-button" href="#repair-demo">Try the complete repair journey <ArrowDown size={18} /></a><a className="ed-link" href={workspacePath}>Open workspace <ArrowUpRight size={17} /></a></div>
-          <a className="ed-link ed-cinema-jump" href="#red-thread-film"><Play size={15} aria-hidden="true" /> See the red-thread sequence</a>
         </div>
         <HeroReveal />
       </section>
@@ -225,7 +213,6 @@ export default function Editorial({ workspacePath = "/workspace" }: { workspaceP
         <a href={`${workspacePath}?example=service`}><ListChecks size={17} /> Digital services <ArrowUpRight size={15} /></a>
       </div>
       <RepairDemo workspacePath={workspacePath} />
-      <CinematicThread />
       <VoiceEvidence />
       <Discovery workspacePath={workspacePath} />
       <CaseStory />
@@ -235,5 +222,9 @@ export default function Editorial({ workspacePath = "/workspace" }: { workspaceP
       </section>
     </main>
     <footer className="ed-footer"><a href="#top" className="ed-wordmark" aria-label="Vachan home"><AudioLines size={21} /> vachan<span>.</span></a><a href={workspacePath}>Open workspace <ArrowUpRight size={15} /></a></footer>
+    <button className="ed-background-control" type="button" onClick={() => setMotionOverride(!playing)}>
+      {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+      {playing ? "Pause background" : "Play background"}
+    </button>
   </div>;
 }

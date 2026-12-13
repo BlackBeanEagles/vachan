@@ -107,7 +107,7 @@ Vachan began at HackOdisha 6.0. Teamski helped brainstorm the repair scenario an
 
 A caller at the roadside may remember the accident clearly but struggle to enter a vehicle number, time, and location on a phone. Vachan lets them speak those details, hear what the app captured, and correct a single field before downloading the draft.
 
-[Open the live insurance demo](https://vachan-eight.vercel.app/insurance) · [HackOdisha on Devfolio](https://hackodisha-6a.devfolio.co/overview)
+[Open the live insurance demo](https://vachan-eight.vercel.app/insurance) · [Jump to the MX → MK script](https://vachan-eight.vercel.app/insurance#correction-demo) · [HackOdisha on Devfolio](https://hackodisha-6a.devfolio.co/overview)
 
 ### Judge walkthrough
 

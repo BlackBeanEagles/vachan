@@ -20,4 +20,9 @@
 .insurance-fields dd { overflow-wrap: anywhere; font-weight: 650; }
 .insurance-transcript { margin-top: 15px; padding: 12px; background: #e7e9d7; }
 .insurance-error { margin-top: 10px; color: #963025; }
+.insurance-guide-link { display: inline-block; margin-block: 10px; color: #8d3024; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.insurance-guide { margin-top: 24px; scroll-margin-top: 16px; }
+.insurance-guide ol { margin: 14px 0; padding-left: 23px; list-style: decimal; }
+.insurance-guide li { max-width: 72ch; margin-bottom: 8px; line-height: 1.6; }
+#voice-intake { scroll-margin-top: 16px; }
 @media (max-width: 700px) { .insurance-layout { grid-template-columns: 1fr; } }

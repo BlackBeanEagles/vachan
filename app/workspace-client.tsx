@@ -586,6 +586,12 @@ export default function App({
           ))}
         </nav>
         <div className="sidebar-bottom">
+          {nativeAuth && (
+            <a href="/insurance" className="utility-nav">
+              <Mic size={17} aria-hidden="true" />
+              Motor claim intake
+            </a>
+          )}
           <a href="/" className="utility-nav landing-link">
             <BookOpen size={17} />
             Explore Vachan

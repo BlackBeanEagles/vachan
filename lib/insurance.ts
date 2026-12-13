@@ -40,10 +40,18 @@ export function pendingField(claim: Claim) {
   return (Object.keys(fieldLabels) as (keyof Claim)[]).find(key => claim[key] === null);
 }
 
+export function reportedInjury(transcript: string) {
+  const noInjury = /\b(?:no one|nobody|none of us) (?:was |is |got )?(?:hurt|injured)\b|\bno injuries\b|(?:किसी को|कोई भी|कोई) चोट नहीं|किसी को भी चोट नहीं|चोट नहीं लगी/i;
+  const injury = /\b(?:someone|somebody|a person|my (?:friend|passenger|driver)) (?:is |was |got )?(?:hurt|injured|bleeding|unconscious)\b|(?:मुझे|उसे|किसी को|उनको) (?:चोट लगी|चोट आई)|खून बह/i;
+  const clauses = transcript.split(/[.!?।,]|\b(?:but|however)\b|लेकिन|मगर/i);
+  if (clauses.some(clause => !noInjury.test(clause) && injury.test(clause))) return true;
+  if (clauses.some(clause => noInjury.test(clause))) return false;
+  return undefined;
+}
+
 export function safetyStop(previous: Claim, candidate: Claim, transcript: string) {
-  if (previous.injured === true || candidate.injured === true) return true;
-  return /\b(?:someone|somebody|a person|my (?:friend|passenger|driver)) (?:is |was |got )?(?:hurt|injured|bleeding|unconscious)\b|(?:मुझे|उसे|किसी को|उनको) (?:चोट लगी|चोट आई)|खून बह/i.test(transcript) &&
-    !/\b(?:no one|nobody|no injuries)\b|कोई चोट नहीं|चोट नहीं लगी/i.test(transcript);
+  const report = reportedInjury(transcript);
+  return previous.injured === true || report === true || (report === undefined && candidate.injured === true);
 }
 
 export function identifierForReadback(id: string) {

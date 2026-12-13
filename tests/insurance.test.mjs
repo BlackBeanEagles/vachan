@@ -17,6 +17,8 @@ test("an injury report pauses intake even when a previous turn reported no injur
   assert.equal(safetyStop(previous, previous, "My passenger is bleeding."), true);
   assert.equal(safetyStop(previous, previous, "मुझे चोट लगी है।"), true);
   assert.equal(safetyStop(previous, previous, "No one was hurt."), false);
+  assert.equal(safetyStop(emptyClaim, { ...emptyClaim, injured: true }, "किसी को चोट नहीं लगी? पॉलिसी नंबर PS2123।"), false);
+  assert.equal(safetyStop(previous, previous, "Nobody was hurt, but my passenger is bleeding."), true);
 });
 
 test("readback spells out the exact policy and registration characters", () => {

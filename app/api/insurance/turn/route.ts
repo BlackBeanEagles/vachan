@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { AppError } from "../../../../lib/ai";
 import { checkOrigin, failure, identify, json, limitedJson, limitSharedProviderCalls, rateLimit, runtimeEnv } from "../../../../lib/server";
-import { claimReadback, claimReadbackInHindi, claimSchema, fieldLabels, languageCode, pendingField, safetyStop } from "../../../../lib/insurance";
+import { claimReadback, claimReadbackInHindi, claimSchema, fieldLabels, languageCode, pendingField, reportedInjury, safetyStop } from "../../../../lib/insurance";
 
 export const runtime = "nodejs";
 
@@ -79,6 +79,7 @@ export async function POST(request: Request) {
     if (safetyStop(previous, proposal.claim, transcript)) return pause();
 
     const claim = proposal.claim;
+    claim.injured = reportedInjury(transcript) ?? claim.injured;
     if (claim.vehicleNumber && !/^(?:[A-Z]{2}\d{1,2}[A-Z]{1,3}\d{1,4}|\d{2}BH\d{4}[A-Z]{1,2})$/.test(claim.vehicleNumber.toUpperCase().replace(/[\s-]+/g, ""))) {
       claim.vehicleNumber = null;
       proposal.question = language === "hi-IN"

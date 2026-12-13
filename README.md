@@ -102,3 +102,11 @@ npm run build:vercel
 ## Project notes
 
 Vachan began at HackOdisha 6.0. Teamski helped brainstorm the repair scenario and plan the demo. The deployed app was scanned through ArgosX. The example audio is synthetic. Document import reads selectable text from PDFs, and due dates use the India time zone.
+
+## Gnani PS2 motor claim intake
+
+The [motor claim demo](https://vachan-eight.vercel.app/insurance) is a separate sign-in flow in Vachan. Use fictional policy and vehicle identifiers. Press **Start speaking**, describe the accident, then press **Finish speaking**. The agent asks for missing fields, reads back the draft, and accepts corrections by voice.
+
+The browser streams 16 kHz PCM through a session-authenticated WebSocket to Gnani Prisma v3.0. Gnani Evon v3.5 extracts and updates the draft, and Gnani Timbre speaks each question and readback. The claim stays in the browser session. The microphone, extraction, and readback routes keep the Gnani key on the server.
+
+If a caller reports an injury, intake pauses and presents the emergency call action. After review, the caller can download a synthetic claim draft. The demo records details for review and makes no decision about coverage, payment, or fault.

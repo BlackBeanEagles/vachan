@@ -3,7 +3,7 @@ export function safeReturnPath(value: string | undefined) {
   try {
     const url = new URL(value, "https://local.invalid");
     if (url.origin === "https://local.invalid" &&
-        (url.pathname === "/workspace" || /^\/review\/[a-f0-9-]{72}$/.test(url.pathname))) {
+        (url.pathname === "/workspace" || url.pathname === "/insurance" || /^\/review\/[a-f0-9-]{72}$/.test(url.pathname))) {
       return url.pathname + url.search;
     }
   } catch {

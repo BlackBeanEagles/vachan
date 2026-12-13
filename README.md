@@ -1,93 +1,104 @@
 # Vachan
 
-Voice-friendly assistance for understanding documents, agreeing on terms, and following through on everyday tasks. Built for HackOdisha 6.0.
+**Turn a voice note, notice, or agreement into a record you can act on.**
 
-## Product
+[Open Vachan](https://vachan-eight.vercel.app/) · [Walk through a repair](https://vachan-eight.vercel.app/#repair-demo) · [Open your workspace](https://vachan-eight.vercel.app/workspace)
 
-One case connects original sources, extracted terms, unresolved questions, proposed actions, revision-specific confirmations, and self-reported completion references. Three example journeys cover service agreements, household paperwork, and digital-service preparation.
+## The ₹800 repair
 
-The public **Try the repair case** demo walks through a fictional ₹800 quote, shows the exact wording behind its terms, and lets visitors confirm the sample terms and file a sample receipt without signing in.
+When Asha’s washing machine stops working, a technician sends her a voice note. She hears ₹800 and tells her family the repair is sorted. The technician remembers saying ₹800 for labour, with parts quoted separately. Both remember the same number. It’s the few words around it that will decide what Asha pays.
 
-## How Vachan works
+The original note is still in her messages. So is her reply, a photo of the appliance label, and eventually a receipt. If the details change, she has to piece together which version each person accepted. That same work shows up when a parent opens a school notice, or when someone tries to prepare a service request from instructions scattered across messages and PDFs. People already have much of the information. They need to find the part that matters, understand it in context, and remember what to do next.
 
-[Open the public repair demo](https://vachan-eight.vercel.app/#repair-demo) or [open your workspace](https://vachan-eight.vercel.app/workspace).
+Vachan gives those pieces a home. Asha can review the amount next to the technician’s exact words, ask what the part costs, and keep the revised terms with the original quote. Each person reviews the same revision. After the work, Asha can record the receipt reference alongside the earlier conversation.
+
+## What you can do
+
+| Bring to Vachan | What you can do with it |
+| --- | --- |
+| A repair quote, voice note, or conversation | Find amounts, responsibilities, and conditions. Open the source behind each extracted term and compare conflicting wording. |
+| A notice or text PDF | Find deadlines and required documents. Turn them into tasks and download an ICS file for your calendar. |
+| Instructions for requesting a service | Collect the required details and download a draft for review and later submission. |
+| A revised agreement or receipt reference | Share the current revision for review, track each person’s confirmation, and save the reference you received. |
+
+The homepage walkthrough uses an illustrative repair. A new signed-in workspace starts empty.
+
+## Why the architecture works this way
+
+A case has to answer three questions over time. **Where did that detail come from? Who agreed to it? What happened afterward?** Each answer has its own record, so a revised term, a pending confirmation, and a receipt can all be visible together.
 
 ```mermaid
 flowchart TD
-    User["Case owner in the browser"] --> Client["React workspace on Vercel"]
-    Client -->|"Typed text or text extracted from a PDF"| API["Authenticated Next.js workspace API"]
-    Client -->|"Voice recording"| Voice["Server voice API"]
-    Voice -->|"Transcribe with Prisma"| Gnani["Gnani speech services"]
-    Gnani -->|"Transcript for review"| Client
-    Client -->|"Read displayed text aloud"| Voice
-    API --> Analyze["Extract facts, questions, conflicts and tasks"]
-    Analyze -->|"AI analysis"| Model["Featherless or configured provider"]
-    Model --> Validate["Validate schema and check exact source quotations"]
-    Analyze -->|"Basic English rules"| Case["Versioned case with original sources"]
+    Input["Paste text, import a document, or record audio"] --> Browser["React workspace"]
+    Browser -->|"Text or browser-extracted PDF text"| Workspace["Authenticated workspace API"]
+    Browser -->|"Audio"| Voice["Authenticated voice API"]
+    Voice <-->|"Prisma transcription and Timbre readback"| Speech["Gnani"]
+    Voice -->|"Transcript for user review"| Browser
+    Workspace --> Analyze["Extract terms, tasks, questions and conflicts"]
+    Analyze -->|"AI route"| Provider["Featherless or configured provider"]
+    Provider --> Validate["Validate response and check quotations against the source"]
+    Analyze -->|"Basic English rules"| Case["Case with original sources and revision history"]
     Validate --> Case
-    Case --> DB[("Neon Postgres on Vercel deployment")]
-    Client -->|"Clarify, amend, confirm or record a receipt"| API
-    Reviewer["Second signed-in reviewer"] --> Review["Review API checks link, expiry and revision"]
+    Case --> DB[("Neon Postgres")]
+    Browser -->|"Clarify, amend, confirm or record completion"| Workspace
+    Reviewer["Second signed-in account"] --> Review["Review API checks link expiry and case revision"]
     Review --> DB
 ```
 
-In the repair example, the owner can tap ₹800 to read the sentence that supports it. When the customer and technician disagree about parts, the owner records a clarification. Changing the terms creates a new revision and clears earlier confirmations. A second person can confirm that revision through a review link. A receipt reference records what the user reported after the repair.
+### 1. Keep the original words
 
-The browser handles PDF text extraction, calendar downloads and service-request drafts. Provider credentials stay on the server. On Vercel, a session identifies the account that owns each workspace. Neon stores case records, versions, sessions and hashed review links. The alternative Sites build uses its own identity and Cloudflare D1 storage.
+The browser reads TXT, Markdown, or up to 15 pages of a text PDF. Audio goes to Gnani Prisma through the server, and you can correct the transcript before analysing it. Where available, Gnani Timbre reads back the text displayed in the workspace. Readback uses the displayed wording in its existing language.
 
-Follow the implementation in [analysis and citation validation](lib/ai.ts), [case operations](app/api/workspace/route.ts), [voice input and readback](app/api/voice/route.ts), [case and revision types](lib/domain.ts), and [Vercel storage](lib/postgres.ts).
+### 2. Check each finding against the source
 
-## Voice evidence for the submission
+The workspace API sends source text to the selected server-side analysis route. Vachan validates the returned structure and checks that its quotations appear in the submitted text before saving. A missing detail becomes a question the owner can answer. Basic mode uses limited English rules and runs on the server without a model call.
 
-A live test used a [synthetic Hindi-English repair clip](public/editorial/voice-repair.wav). Gnani Timbre generated the clip and Gnani Prisma v3.0 transcribed it in 4.7 seconds. The existing Vachan analysis path sent that transcript to Featherless using Qwen3.8-27B. It returned in 19.8 seconds and cited the original wording for the ₹800 service cost, parts charged separately, and approval before replacement. It also flagged the disagreement about whether parts were included. These timings describe this one run. The [captured transcript and extraction](app/repair-voice-result.json) are shown on the homepage.
+### 3. Give each revision its own confirmations
+
+The owner can clarify terms and share a review link. A second signed-in user can confirm the current revision. Review links expire after seven days, and changes to the terms clear prior confirmations and invalidate old links. The server derives the owner from their session and uses version checks on saves to prevent concurrent overwrites.
+
+### 4. Keep a record of what happened
+
+A case can produce a calendar file, a service-request draft, and a downloadable record. The user submits any request themselves and records the receipt or completion reference they received. Vachan stores that reference as a user report.
+
+## Stack and deployment
+
+| Layer | Technology and purpose |
+| --- | --- |
+| Web app | Next.js App Router, React, TypeScript, and CSS |
+| Input and exports | PDF.js for text PDFs, browser recording and WAV conversion, Markdown records, and ICS calendar files |
+| Voice | Gnani Prisma v3.0 for transcription and Timbre for readback |
+| Analysis | Featherless for structured extraction, Zod for validation, and an English rules engine as an alternative |
+| Hosted workspace | Vercel for the Next.js app, Neon Postgres for workspaces, accounts, sessions and review links |
+| Alternative runtime | Vinext and Cloudflare D1 for the separate ChatGPT Sites build |
+
+Prune and Adaption are optional adapters. Prune requires a configured provider in its vault. Adaption requires a trained model and a compatible endpoint on an official Adaption host. The recorded repair demonstration used Gnani and Featherless. [Synthetic Hindi-English audio](public/editorial/voice-repair.wav) · [Recorded transcript and analysis](app/repair-voice-result.json)
+
+Vercel builds the public deployment from GitHub’s `main` branch using `npm run build:vercel`. Set `DATABASE_URL` or `POSTGRES_URL` to a Neon connection string and supply the enabled provider credentials as server environment variables. The app creates its database tables on first use. The Sites build uses a separate identity and database. [Vercel build configuration](vercel.json)
 
 ## Run locally
 
-Requires Node 22.13 or newer. Install dependencies with `npm install`.
+Requires Node.js 22.13 or later.
 
-1. Configure `.dev.vars` privately using the variable names in `config.example`. This file is ignored by Git.
-2. Initialize the development database:
+1. Run `npm install`.
+2. Create a private `.dev.vars` using the variable names in [config.example](config.example). The file is ignored by Git.
+3. Run `node scripts/dev-local.mjs` for a local preview with SQLite and a loopback test identity.
 
-   `node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config wrangler.local.jsonc --persist-to .wrangler/state --file drizzle/0000_workspace.sql`
+To develop with the Cloudflare runtime, initialise local D1 and start the dev server.
 
-3. Run `npm run dev`. Open the printed localhost address, then follow **Sign in to continue**. Local authentication uses the supplied Sites loopback-only test identity. The Sites deployment supplies its own hosted identity.
+```sh
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config wrangler.local.jsonc --persist-to .wrangler/state --file drizzle/0000_workspace.sql
+npm run dev
+```
 
-`npm test` runs domain checks. `node node_modules/typescript/bin/tsc --noEmit` checks TypeScript. `npm run build` creates the Cloudflare Worker build through the supplied Vinext/Sites integration.
+```sh
+npm test
+npx tsc --noEmit
+npm run build:vercel
+```
 
-For a lightweight Windows preview, run `node scripts/dev-local.mjs`. It uses the same API handlers with persistent local SQLite and the supplied loopback-only sign-in helper. Client changes refresh automatically; restart this preview after changing API code or `.dev.vars`. The public Vercel deployment uses native Vachan sign-in and Neon Postgres.
+[Case and revision types](lib/domain.ts) · [Source validation](lib/ai.ts) · [Workspace API](app/api/workspace/route.ts) · [Voice API](app/api/voice/route.ts) · [Neon storage](lib/postgres.ts)
 
-## Vercel
+## Project notes
 
-`npm run build:vercel` builds the complete Next.js app, including sign-in, workspace, API, and review routes. Connect the GitHub repository to the Vercel project and use `main` as the production branch. Pushes to that branch trigger the production build in `vercel.json`.
-
-Set `DATABASE_URL` (or `POSTGRES_URL`) from a Neon Postgres database and add the provider keys you want to enable as Vercel server environment variables. The app initializes its schema in that database. Creating a Vachan username and passphrase opens an independent workspace. Existing ChatGPT Sites records remain on their original account and storage.
-
-`VACHAN_PROVIDER_HOURLY_LIMIT` configures the shared hourly cap for model and voice requests from public Vachan accounts. The default is 120 requests. Basic extraction runs locally on the server and has its own per-user limit.
-
-## Provider routes
-
-- Gnani Prisma v3.0: recorded speech transcription. Microphone recordings are converted to WAV in the browser and capped at 25 seconds. Imported clips must be under 30 seconds and 8 MB.
-- Gnani Timbre v3.0: spoken readback. Device readback is explicitly labeled when no Gnani key is configured. AI-generated explanations can be requested in a supported language. Readback speaks the displayed text; it does not independently translate it.
-- Featherless: structured extraction, questions, tasks, and disagreement identification. Model responses are schema-validated; unsupported source citations reject the result before saving.
-- Prune: separate optional OpenAI-compatible analysis route. It needs a Prune key with a funded supported provider configured in its vault. No Featherless-through-Prune compatibility is assumed.
-- Adaption: optional custom-model adapter. It requires actual training plus a verified compatible HTTPS endpoint on an official Adaption host. The adapter alone is not evidence of training or sponsor usage.
-- Basic extraction: limited English text patterns, labeled on every case. It does not call an AI provider.
-
-**Configured** indicates that the provider credentials are present. A successful analysis records its provider, model, latency, token count, and gateway receipt when available. Store hosted credentials in the deployment's server environment. Keep local `.dev.vars` out of Git.
-
-## Storage and security
-
-Vercel uses Neon Postgres and the legacy Sites deployment uses Cloudflare D1. Both store a workspace per authenticated user and bind query parameters. The server derives owner identity from the session. Mutations reject cross-origin browser requests. Processing routes have an hourly per-user limit. Workspace writes use optimistic version checks to prevent concurrent overwrites. The browser renders source text as text.
-
-Review links contain a random capability, and the database stores its SHA-256 hash. Links expire in seven days and are tied to a case revision. They expose the terms for review. A second signed-in account provides the other-party confirmation. Changing terms resets confirmations and invalidates older review links.
-
-This is a functional hackathon foundation, not a security certification. Security scan results and custom-model improvements must be demonstrated separately.
-
-## Current boundaries
-
-- Text PDFs up to 15 pages, TXT/Markdown, typed text, and supported short audio are accepted. Scanned-PDF/image OCR is not implemented.
-- Calendar export generates an actual `.ics` file; it does not claim to have synchronized an external calendar.
-- Service-request forms produce reviewed local drafts. External websites are not automatically operated or submitted to.
-- Completion and receipt references are recorded by the user. They are not externally verified receipts.
-- The initial workspace contains fictional, visibly labeled examples. **Start fresh** replaces the workspace after explicit confirmation.
-- During development, Teamski helped brainstorm the repair scenario and plan the demo. The project owner also scanned the deployed app through the ArgosX website.
+Vachan began at HackOdisha 6.0. Teamski helped brainstorm the repair scenario and plan the demo. The deployed app was scanned through ArgosX. The example audio is synthetic. Document import reads selectable text from PDFs, and due dates use the India time zone.

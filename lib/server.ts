@@ -1,6 +1,6 @@
 import { authMode, getPlatformUser, runtimeEnv } from "#vachan-platform";
 import { AppError } from "./ai";
-import { seedWorkspace, type Workspace } from "./domain";
+import { emptyWorkspace, type Workspace } from "./domain";
 
 export { runtimeEnv };
 export async function identify() { const user = await getPlatformUser(); if (!user) throw new AppError("Please sign in to your workspace.", 401); return user; }
@@ -21,7 +21,7 @@ export async function loadWorkspace(ownerId: string) {
   const db = runtimeEnv().DB;
   let row = await db.prepare("SELECT state_json, version FROM workspaces WHERE owner_id = ?").bind(ownerId).first<{ state_json: string; version: number }>();
   if (!row) {
-    const state = seedWorkspace();
+    const state = emptyWorkspace();
     await db.prepare("INSERT INTO workspaces (owner_id,state_json,version,updated_at) VALUES (?,?,1,?) ON CONFLICT(owner_id) DO NOTHING").bind(ownerId, JSON.stringify(state), new Date().toISOString()).run();
     row = await db.prepare("SELECT state_json, version FROM workspaces WHERE owner_id = ?").bind(ownerId).first<{ state_json: string; version: number }>();
   }

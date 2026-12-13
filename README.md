@@ -2,7 +2,7 @@
 
 **Turn a voice note, notice, or agreement into a record you can act on.**
 
-[Open Vachan](https://vachan-eight.vercel.app/) · [Walk through a repair](https://vachan-eight.vercel.app/#repair-demo) · [Open your workspace](https://vachan-eight.vercel.app/workspace)
+[Open Vachan](https://vachan-eight.vercel.app/) · [Walk through a repair](https://vachan-eight.vercel.app/#repair-demo) · [Try the Gnani insurance demo](https://vachan-eight.vercel.app/insurance) · [Open your workspace](https://vachan-eight.vercel.app/workspace)
 
 ## The ₹800 repair
 
@@ -105,8 +105,26 @@ Vachan began at HackOdisha 6.0. Teamski helped brainstorm the repair scenario an
 
 ## Gnani PS2 motor claim intake
 
-The [motor claim demo](https://vachan-eight.vercel.app/insurance) is a separate sign-in flow in Vachan. Use fictional policy and vehicle identifiers. Press **Start speaking**, describe the accident, then press **Finish speaking**. The agent asks for missing fields, reads back the draft, and accepts corrections by voice.
+A caller at the roadside may remember the accident clearly but struggle to enter a vehicle number, time, and location on a phone. Vachan lets them speak those details, hear what the app captured, and correct a single field before downloading the draft.
 
-The browser streams 16 kHz PCM through a session-authenticated WebSocket to Gnani Prisma v3.0. Gnani Evon v3.5 extracts and updates the draft, and Gnani Timbre speaks each question and readback. The claim stays in the browser session. The microphone, extraction, and readback routes keep the Gnani key on the server.
+[Open the live insurance demo](https://vachan-eight.vercel.app/insurance) · [HackOdisha on Devfolio](https://hackodisha-6a.devfolio.co/overview)
 
-If a caller reports an injury, intake pauses and presents the emergency call action. After review, the caller can download a synthetic claim draft. The demo records details for review and makes no decision about coverage, payment, or fault.
+### Judge walkthrough
+
+Sign in, allow microphone access, and choose Hindi for this code-mixed example. Use the fictional details below. For each turn, tap **Start speaking**, speak, then tap **Finish speaking**. Use **Listen** if your browser requires a tap to play the readback.
+
+1. **Describe the accident.** “Kisi ko chot nahi lagi. Policy P S Two Test Zero Zero One. Vehicle K A Zero Five M X Four Three Two One. Thirteen December 2026, morning nine forty, at Demo Junction. A blue car hit my bike from behind. The rear mudguard broke.”
+2. **Check the draft.** Answer any missing-field question. Check for policy **PS2TEST001** and registration **KA05MX4321** when the app reads the draft back. If it misses part of an identifier, say the full value again one character at a time.
+3. **Correct and confirm.** Say “MX nahi, MK. Vehicle number K A Zero Five M K Four Three Two One.” Check that the registration changes to **KA05MK4321**. Say “I confirm all the details” and choose **Download claim draft**.
+4. **Check the injury pause separately.** Choose **Start over** and say “My passenger is bleeding.” The demo should pause intake and show the emergency call action. For the test, observe the action without activating it.
+
+### How the voice flow works
+
+| Step | Implementation |
+| --- | --- |
+| Listen | The browser streams 16 kHz mono PCM over an authenticated WebSocket to Prisma v3.0. [Browser audio](public/insurance-pcm.js) · [Prisma route](app/api/insurance/stream/route.ts) · [Gnani streaming docs](https://docs.gnani.ai/api/STT/stt-websocket) |
+| Understand and correct | Evon v3.5 extracts claim fields and updates them after each turn. The server validates the returned JSON, checks the registration format, and pauses intake when an injury is reported. [Claim turn route](app/api/insurance/turn/route.ts) · [Claim rules](lib/insurance.ts) |
+| Read back | Timbre speaks the questions and the completed draft. The readback spells out identifiers so the caller can compare them with what they said. [Voice route](app/api/voice/route.ts) · [Readback code](lib/insurance.ts) |
+| Review and export | The draft stays in the current browser session, and the user can download it after confirming the details. Provider credentials stay on the server. [Insurance interface](app/insurance/intake.tsx) |
+
+Production checks covered microphone streaming in a mobile-sized browser, Hindi readback, registration correction, and the injury pause. In a noisy Hindi-English test, Prisma misheard part of a registration and the app asked for the complete number again. [Local claim tests](tests/insurance.test.mjs)

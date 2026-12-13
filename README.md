@@ -8,6 +8,35 @@ One case connects original sources, extracted terms, unresolved questions, propo
 
 The public **Try the repair case** demo walks through a fictional ₹800 quote, shows the exact wording behind its terms, and lets visitors confirm the sample terms and file a sample receipt without signing in.
 
+## How Vachan works
+
+[Open the public repair demo](https://vachan-eight.vercel.app/#repair-demo) or [open your workspace](https://vachan-eight.vercel.app/workspace).
+
+```mermaid
+flowchart TD
+    User["Case owner in the browser"] --> Client["React workspace on Vercel"]
+    Client -->|"Typed text or text extracted from a PDF"| API["Authenticated Next.js workspace API"]
+    Client -->|"Voice recording"| Voice["Server voice API"]
+    Voice -->|"Transcribe with Prisma"| Gnani["Gnani speech services"]
+    Gnani -->|"Transcript for review"| Client
+    Client -->|"Read displayed text aloud"| Voice
+    API --> Analyze["Extract facts, questions, conflicts and tasks"]
+    Analyze -->|"AI analysis"| Model["Featherless or configured provider"]
+    Model --> Validate["Validate schema and check exact source quotations"]
+    Analyze -->|"Basic English rules"| Case["Versioned case with original sources"]
+    Validate --> Case
+    Case --> DB[("Neon Postgres on Vercel deployment")]
+    Client -->|"Clarify, amend, confirm or record a receipt"| API
+    Reviewer["Second signed-in reviewer"] --> Review["Review API checks link, expiry and revision"]
+    Review --> DB
+```
+
+In the repair example, the owner can tap ₹800 to read the sentence that supports it. When the customer and technician disagree about parts, the owner records a clarification. Changing the terms creates a new revision and clears earlier confirmations. A second person can confirm that revision through a review link. A receipt reference records what the user reported after the repair.
+
+The browser handles PDF text extraction, calendar downloads and service-request drafts. Provider credentials stay on the server. On Vercel, a session identifies the account that owns each workspace. Neon stores case records, versions, sessions and hashed review links. The alternative Sites build uses its own identity and Cloudflare D1 storage.
+
+Follow the implementation in [analysis and citation validation](lib/ai.ts), [case operations](app/api/workspace/route.ts), [voice input and readback](app/api/voice/route.ts), [case and revision types](lib/domain.ts), and [Vercel storage](lib/postgres.ts).
+
 ## Voice evidence for the submission
 
 A live test used a [synthetic Hindi-English repair clip](public/editorial/voice-repair.wav). Gnani Timbre generated the clip and Gnani Prisma v3.0 transcribed it in 4.7 seconds. The existing Vachan analysis path sent that transcript to Featherless using Qwen3.8-27B. It returned in 19.8 seconds and cited the original wording for the ₹800 service cost, parts charged separately, and approval before replacement. It also flagged the disagreement about whether parts were included. These timings describe this one run. The [captured transcript and extraction](app/repair-voice-result.json) are shown on the homepage.
@@ -21,11 +50,11 @@ Requires Node 22.13 or newer. Install dependencies with `npm install`.
 
    `node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config wrangler.local.jsonc --persist-to .wrangler/state --file drizzle/0000_workspace.sql`
 
-3. Run `npm run dev`. Open the printed localhost address, then follow **Sign in to continue**. Local authentication uses the supplied Sites loopback-only test identity. Hosted identity comes from Sites.
+3. Run `npm run dev`. Open the printed localhost address, then follow **Sign in to continue**. Local authentication uses the supplied Sites loopback-only test identity. The Sites deployment supplies its own hosted identity.
 
 `npm test` runs domain checks. `node node_modules/typescript/bin/tsc --noEmit` checks TypeScript. `npm run build` creates the Cloudflare Worker build through the supplied Vinext/Sites integration.
 
-For a lightweight Windows preview, run `node scripts/dev-local.mjs`. It uses the same API handlers with persistent local SQLite and the supplied loopback-only sign-in helper. Client changes refresh automatically; restart this preview after changing API code or `.dev.vars`. Production still uses D1 and the Vinext/Sites build.
+For a lightweight Windows preview, run `node scripts/dev-local.mjs`. It uses the same API handlers with persistent local SQLite and the supplied loopback-only sign-in helper. Client changes refresh automatically; restart this preview after changing API code or `.dev.vars`. The public Vercel deployment uses native Vachan sign-in and Neon Postgres.
 
 ## Vercel
 
@@ -61,10 +90,4 @@ This is a functional hackathon foundation, not a security certification. Securit
 - Service-request forms produce reviewed local drafts. External websites are not automatically operated or submitted to.
 - Completion and receipt references are recorded by the user. They are not externally verified receipts.
 - The initial workspace contains fictional, visibly labeled examples. **Start fresh** replaces the workspace after explicit confirmation.
-- Teamski, Graphify, ArgosX, and portfolio benefits have useful development roles, but their usage is not claimed by merely listing them.
-
-## Architecture
-
-React client → authenticated API routes → source-linked domain model → D1 workspace storage. Server-only adapters call AI providers. PDF text extraction and audio-to-WAV conversion happen in the browser. API routes validate inputs, authorization, and citations before persisting results.
-
-Key implementation files: `lib/domain.ts`, `lib/ai.ts`, `lib/server.ts`, `app/api/`, `app/page.tsx`, and `drizzle/0000_workspace.sql`.
+- During development, Teamski helped brainstorm the repair scenario and plan the demo. The project owner also scanned the deployed app through the ArgosX website.
